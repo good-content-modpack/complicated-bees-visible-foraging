@@ -3,6 +3,7 @@ package com.bettercontent.betterbeeswarms.client.bees;
 import com.bettercontent.betterbeeswarms.BetterBeeSwarms;
 import com.bettercontent.betterbeeswarms.compat.bees.ColonyActivity;
 import com.bettercontent.betterbeeswarms.compat.bees.FairColonyScan;
+import com.bettercontent.betterbeeswarms.compat.bees.Forage;
 import com.bettercontent.betterbeeswarms.compat.bees.DecodedColorScope;
 import com.bettercontent.betterbeeswarms.compat.bees.TintedBeeOptions;
 import com.bettercontent.betterbeeswarms.config.SwarmConfig;
@@ -76,17 +77,9 @@ public final class ColonySwarms {
             BlockPos pos = entity.getBlockPos();
             Vec3 origin = flightOrigin(pos, mc.player.position(), p -> mc.level.hasChunkAt(p) && mc.level.isEmptyBlock(p));
             if (origin == null) continue;
-            Vec3 trip = Vec3.ZERO;
-            if (entity instanceof com.bettercontent.betterbeeswarms.compat.bees.Forage.Source source) {
-                var rule = source.swarmForage();
-                if (rule == null) continue;
-                var flower = mc.level.registryAccess().registryOrThrow(com.accbdd.complicated_bees.registry.FlowerRegistration.FLOWER_REGISTRY_KEY).get(rule.flower());
-                if (flower == null) continue;
-                var target = forageCursors.computeIfAbsent(entity, unused -> new ForageCursor()).next(pos, rule,
-                        p -> mc.level.hasChunkAt(p) && flower.isAcceptable(mc.level.getBlockState(p)));
-                if (target == null) continue;
-                trip = Vec3.atCenterOf(target).add(0, 0.4, 0).subtract(origin);
-            }
+            var target = NativeColonies.target(mc.level, entity);
+            if (target == null && entity instanceof Forage.Source) continue;
+            Vec3 trip = target == null ? Vec3.ZERO : Vec3.atCenterOf(target).add(0, 0.4, 0).subtract(origin);
             mc.level.addParticle(new TintedBeeOptions(appearance.rgb()), origin.x, origin.y, origin.z, trip.x, trip.y, trip.z);
             expiry.addLast(time + ColonyBeeParticle.LIFETIME + 1);
             emissions++;
@@ -110,6 +103,21 @@ public final class ColonySwarms {
 
     /** Loaded only after optional-mod admission; absence never links native bee classes. */
     private static final class NativeColonies {
+        static BlockPos target(ClientLevel level, BlockEntity entity) {
+            Forage rule;
+            if (entity instanceof Forage.Source source) rule = source.swarmForage();
+            else if (entity instanceof com.accbdd.complicated_bees.block.entity.BeeNestBlockEntity nest)
+                rule = Forage.wild(nest.getSpecies());
+            else return null;
+            if (rule == null) return null;
+            var flower = level.registryAccess().registryOrThrow(com.accbdd.complicated_bees.registry.FlowerRegistration.FLOWER_REGISTRY_KEY).get(rule.flower());
+            if (flower == null) return null;
+            var cursor = forageCursors.computeIfAbsent(entity, unused -> new ForageCursor());
+            java.util.function.Predicate<BlockPos> accepted = p -> level.hasChunkAt(p) && flower.isAcceptable(level.getBlockState(p));
+            return entity instanceof Forage.Source ? cursor.next(entity.getBlockPos(), rule, accepted)
+                    : cursor.nextWild(entity.getBlockPos(), rule, accepted);
+        }
+
         static DecodedColorScope.Sample bodyColor(BlockEntity entity) {
             if (entity instanceof com.accbdd.complicated_bees.block.entity.BeeNestBlockEntity nest)
                 return com.bettercontent.betterbeeswarms.compat.bees.NativeBeeColors.fromSpecies(nest.getSpecies());

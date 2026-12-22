@@ -84,6 +84,11 @@ public final class ColonyActivityGameTests {
         helper.assertTrue(forest != null && forest != Species.INVALID, "Pinned native species is registered");
         nest.setSpecies(forest);
         helper.assertTrue(nest.getSpecies() == forest, "Occupied nest is native species state");
+        var rule = com.bettercontent.betterbeeswarms.compat.bees.Forage.wild(nest.getSpecies());
+        helper.assertTrue(rule != null, "Forest nest has a default forage gene");
+        var flower = helper.getLevel().registryAccess().registryOrThrow(com.accbdd.complicated_bees.registry.FlowerRegistration.FLOWER_REGISTRY_KEY).get(rule.flower());
+        helper.assertTrue(flower != null && flower.isAcceptable(net.minecraft.world.level.block.Blocks.DANDELION.defaultBlockState()), "Forest nest accepts dandelions");
+        helper.assertTrue(!flower.isAcceptable(net.minecraft.world.level.block.Blocks.CALCITE.defaultBlockState()), "Forest nest rejects calcite");
         helper.assertTrue(nest.getUpdateTag().getString("species").equals("complicated_bees:forest"), "Native nest packet already carries occupancy");
         helper.succeed();
     }

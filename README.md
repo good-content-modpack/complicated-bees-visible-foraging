@@ -1,6 +1,6 @@
 # Better Bee Swarms
 
-A cosmetic addon for Minecraft 1.20.1, Forge 47.4.22 and Complicated Bees **1.20.1-3.4.6**. Install on the server and clients. Species-colored bees loop around occupied wild nests. At a working apiary they make round trips to blocks accepted by the queen’s expressed flower gene, including non-flower forage. They are particles, not entities: no pollination, production or breeding changes.
+A cosmetic addon for Minecraft 1.20.1, Forge 47.4.22 and Complicated Bees **1.20.1-3.4.6**. Install on the server and clients. At occupied wild nests, species-colored bees visit loaded forage matching the species’ default flower gene within five blocks horizontally on each axis and four vertically. They circle while no match is known. Each new trip rechecks its destination within the same 64-position scan budget. At a working apiary they make round trips to blocks accepted by the queen’s expressed flower gene, including non-flower forage. They are particles, not entities: no pollination, production or breeding changes.
 
 The server shares an active queen’s forage ID and modified territory radii with tracking clients, not the genome, inventory or a target list. Each client walks the territory in rotation, checking at most 64 loaded positions per eligible emission against the synced native flower registry. Trips need not be synchronized between players. Removing a flower affects new trips; particles already in flight finish their animation. This is not obstacle pathfinding.
 

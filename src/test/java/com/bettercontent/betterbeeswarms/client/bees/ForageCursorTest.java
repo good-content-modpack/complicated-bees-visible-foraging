@@ -24,6 +24,27 @@ class ForageCursorTest {
             assertEquals(center, client.next(center, changed, center::equals));
         }
     }
+    @Test void wildTripsRecheckSparseForageWithinBudgetAndResumeCirclingOnRemoval() {
+        var cursor = new ForageCursor();
+        var rule = new Forage(ResourceLocation.parse("test:flowers"), 5, 4);
+        var flower = BlockPos.ZERO.east().below(3);
+        var valid = new HashSet<>(Set.of(flower));
+        var probes = new ArrayList<BlockPos>();
+        java.util.function.Predicate<BlockPos> accepted = p -> { probes.add(p); return valid.contains(p); };
+        BlockPos hit = null;
+        for (int i = 0; hit == null && i < 18; i++) {
+            probes.clear();
+            hit = cursor.nextWild(BlockPos.ZERO, rule, accepted);
+            assertTrue(probes.size() <= ForageCursor.BUDGET);
+        }
+        assertEquals(flower, hit);
+        probes.clear();
+        assertEquals(flower, cursor.nextWild(BlockPos.ZERO, rule, accepted));
+        assertTrue(probes.size() <= ForageCursor.BUDGET);
+        valid.clear();
+        assertNull(cursor.nextWild(BlockPos.ZERO, rule, accepted));
+    }
+
     @Test void spendsFixedBudgetAndResumesWithoutRescanning() {
         var seen = new HashSet<BlockPos>();
         var client = new ForageCursor(); var rule = new Forage(ResourceLocation.parse("test:ore"), 32, 8);
