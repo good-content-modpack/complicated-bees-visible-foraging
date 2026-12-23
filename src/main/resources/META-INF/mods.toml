@@ -4,7 +4,7 @@ license="AGPL-3.0-or-later"
 [[mods]]
 modId="better_bee_swarms"
 version="0.1.0"
-displayName="Better Bee Swarms"
+displayName="Complicated Bees: Visible Foraging"
 description="Cosmetic colony activity and visible forage for Complicated Bees."
 [[dependencies.better_bee_swarms]]
 modId="complicated_bees"
