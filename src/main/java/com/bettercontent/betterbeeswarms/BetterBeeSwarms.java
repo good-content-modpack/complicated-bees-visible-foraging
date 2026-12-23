@@ -14,7 +14,7 @@ public class BetterBeeSwarms {
         var compat = net.minecraftforge.fml.ModList.get().getModFileById("better_compat_fixes");
         if (compat != null && java.nio.file.Files.exists(compat.getFile().findResource(
                 "com/bettercontent/bettercompatfixes/compat/bees/SwarmParticles.class"))) {
-            throw new IllegalStateException("Replace Better Compat Fixes with its post-extraction build before installing Better Bee Swarms.");
+            throw new IllegalStateException("Replace Cross-Mod Fixes & Tweaks with its post-extraction build before installing Complicated Bees: Visible Foraging.");
         }
         SwarmParticles.TYPES.register(FMLJavaModLoadingContext.get().getModEventBus());
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, SwarmConfig.SPEC);

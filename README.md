@@ -16,4 +16,4 @@ Java 17 and Python 3. `./gradlew verifyFast` runs unit, upstream ABI and reobfus
 
 Before deploying to an existing pack, check two clients against two accepted and one rejected block, flower removal, queen replacement, occupied wild nests and a saved-world restart. A passing server GameTest alone is not a multiplayer rendering result.
 
-Extracted from [Cross-Mod Fixes & Tweaks](https://github.com/better-content/cross-mod-fixes-and-tweaks) at `1ec712c1c63cad013bf537bdf346e26bf43ce219`. Swarm code and original particle artwork: Good Content, AGPL-3.0-or-later. Complicated Bees is a separate upstream dependency.
+Extracted from [Cross-Mod Fixes & Tweaks](https://github.com/good-content-modpack/cross-mod-fixes-and-tweaks) at `1ec712c1c63cad013bf537bdf346e26bf43ce219`. Swarm code and original particle artwork: Good Content, AGPL-3.0-or-later. Complicated Bees is a separate upstream dependency.
