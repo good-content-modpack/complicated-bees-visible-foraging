@@ -18,4 +18,4 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "better-bee-swarms"
+rootProject.name = "complicated-bees-visible-foraging"

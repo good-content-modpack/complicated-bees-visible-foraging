@@ -1,7 +1,7 @@
 import java.util.UUID
 
 plugins { id("net.minecraftforge.gradle") version "6.0.54" }
-group = "com.bettercontent"
+group = "com.goodcontent"
 version = "0.1.0"
 java.toolchain.languageVersion.set(JavaLanguageVersion.of(17))
 val nativeFixture by sourceSets.creating {
@@ -16,11 +16,11 @@ minecraft {
         workingDirectory(fixtureDir)
         property("mixin.env.remapRefMap", "true")
         property("mixin.env.refMapRemappingFile", "${projectDir}/build/createSrgToMcp/output.srg")
-        args("--mixin.config", "better_bee_swarms.mixins.json")
+        args("--mixin.config", "visible_foraging.mixins.json")
         property("forge.enableGameTest", "true")
         property("forge.gameTestServer", "true")
-        property("forge.enabledGameTestNamespaces", "better_bee_swarms")
-        mods.create("better_bee_swarms") { source(sourceSets.main.get()); source(nativeFixture) }
+        property("forge.enabledGameTestNamespaces", "visible_foraging")
+        mods.create("visible_foraging") { source(sourceSets.main.get()); source(nativeFixture) }
     }
 }
 repositories {
@@ -39,7 +39,7 @@ dependencies {
     testImplementation("io.github.llamalad7:mixinextras-common:0.5.4")
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
 }
-tasks.withType<Jar>().configureEach { manifest.attributes("MixinConfigs" to "better_bee_swarms.mixins.json") }
+tasks.withType<Jar>().configureEach { manifest.attributes("MixinConfigs" to "visible_foraging.mixins.json") }
 tasks.withType<JavaCompile>().configureEach { options.compilerArgs.add("-proc:none") }
 tasks.test {
     useJUnitPlatform()

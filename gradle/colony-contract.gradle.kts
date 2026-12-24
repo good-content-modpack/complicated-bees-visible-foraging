@@ -7,9 +7,9 @@ buildscript {
 }
 // Archive-only legacy contract: no class loading, reflection, game queries or production mutation.
 fun checkLegacyAppearance(activity: ClassNode, helper: ClassNode?) {
-    val owner = "com/bettercontent/betterbeeswarms/compat/bees/ColonyAppearance"
+    val owner = "com/goodcontent/visibleforaging/compat/bees/ColonyAppearance"
     val tag = "net/minecraft/nbt/CompoundTag"
-    val legacy = "better_compat_fixes:colony_active"
+    val legacy = "cross_mod_fixes:colony_active"
     check(helper != null && helper.name == owner) { "Missing actual colony appearance helper" }
     fun method(node: ClassNode, name: String, desc: String): MethodNode =
         checkNotNull(node.methods.singleOrNull { it.name == name && it.desc == desc }) { "Missing colony method $name$desc" }
@@ -49,7 +49,7 @@ val verifyRuntimeColony by tasks.registering {
         ZipFile(layout.buildDirectory.file("libs/${project.name}-$version.jar").get().asFile).use { zip ->
             fun bytes(path: String) = zip.getInputStream(zip.getEntry(path)
                 ?: throw GradleException("Missing colony/EMI runtime entry $path")).use { it.readBytes() }.toString(Charsets.ISO_8859_1)
-            val root = "com/bettercontent/betterbeeswarms/"
+            val root = "com/goodcontent/visibleforaging/"
             val activity = bytes(root + "mixin/complicatedbees/ColonyActivityMixin.class")
             check(activity.contains("m_5995_") && activity.contains("m_58483_")
                 && activity.contains("handleUpdateTag") && activity.contains("onDataPacket")
@@ -65,8 +65,8 @@ val verifyRuntimeColony by tasks.registering {
                 node(root + "compat/bees/ColonyAppearance.class"))
             val swarm = bytes(root + "client/bees/ColonySwarms.class")
             check(swarm.contains("FairColonyScan") && swarm.contains("ParticleStatus") && swarm.contains("MINIMAL"))
-            bytes("assets/better_compat_fixes/particles/colony_bee.json")
-            check(zip.getEntry("assets/better_compat_fixes/textures/particle/colony_bee.png") != null)
+            bytes("assets/cross_mod_fixes/particles/colony_bee.json")
+            check(zip.getEntry("assets/cross_mod_fixes/textures/particle/colony_bee.png") != null)
             check(zip.entries().asSequence().none { it.name.contains("ColonyActivityGameTests") })
         }
     }

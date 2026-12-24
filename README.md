@@ -4,15 +4,15 @@ A cosmetic addon for Minecraft 1.20.1, Forge 47.4.22 and Complicated Bees **1.20
 
 The server shares an active queen’s forage ID and modified territory radii with tracking clients, not the genome, inventory or a target list. Each client walks the territory in rotation, checking at most 64 loaded positions per eligible emission against the synced native flower registry. Trips need not be synchronized between players. Removing a flower affects new trips; particles already in flight finish their animation. This is not obstacle pathfinding.
 
-Minimal particles disable swarms. Density is `complicatedBees.swarmDensity` (0–4, default 2) in `config/better_bee_swarms-client.toml`. Copy your old BC Fixes setting if you customized it.
+Minimal particles disable swarms. Density is `complicatedBees.swarmDensity` (0–4, default 2) in `config/visible_foraging-client.toml`. Copy your old BC Fixes setting if you customized it.
 
 ## Migrating from Cross-Mod Fixes & Tweaks
 
-Replace BC Fixes with the build that **no longer registers colony particles**, and add this mod in the same shutdown on server and clients. Do not install alongside an older BC Fixes containing `SwarmParticles`. The two `better_compat_fixes:colony_bee*` registry IDs, appearance metadata and textures are preserved. Forage state is not written to saves. Back up before switching; roll back both JARs together. This source repository is not a qualified modpack release.
+Replace BC Fixes with the build that **no longer registers colony particles**, and add this mod in the same shutdown on server and clients. Do not install alongside an older BC Fixes containing `SwarmParticles`. The two `cross_mod_fixes:colony_bee*` registry IDs, appearance metadata and textures are preserved. Forage state is not written to saves. Back up before switching; roll back both JARs together. This source repository is not a qualified modpack release.
 
 ## Development
 
-Java 17 and Python 3. `./gradlew verifyFast` runs unit, upstream ABI and reobfuscated archive checks. For native checks, accept the Minecraft EULA for a disposable server in `run-gametest/eula.txt`, then run `./gradlew verifyFull`. Local runtime output is `build/libs/better-bee-swarms-0.1.0.jar`; the upstream mod is not bundled.
+Java 17 and Python 3. `./gradlew verifyFast` runs unit, upstream ABI and reobfuscated archive checks. For native checks, accept the Minecraft EULA for a disposable server in `run-gametest/eula.txt`, then run `./gradlew verifyFull`. Local runtime output is `build/libs/complicated-bees-visible-foraging-0.1.0.jar`; the upstream mod is not bundled.
 
 Before deploying to an existing pack, check two clients against two accepted and one rejected block, flower removal, queen replacement, occupied wild nests and a saved-world restart. A passing server GameTest alone is not a multiplayer rendering result.
 
