@@ -18,12 +18,24 @@ class TintedBeeOptionsTest {
             } finally { buffer.release(); }
         }
     }
-    @Test void legacyEmptyEveryTruncationAndExtraBytesAreRejected() {
+    @Test void legacyEmptyEveryTruncationAndInvalidPaddedPrefixAreRejected() {
         for (int length : new int[]{0, 1, 2, 3, 5, 8}) {
             var buffer = new FriendlyByteBuf(Unpooled.buffer());
             try { buffer.writeZero(length); assertThrows(IllegalArgumentException.class, () -> TintedBeeOptions.DESERIALIZER.fromNetwork(null, buffer)); }
             finally { buffer.release(); }
         }
+    }
+    @Test void validEmbeddedPrefixDoesNotConsumeTheFollowingField() {
+        var buffer = new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            var bee = new TintedBeeOptions(0xA31B4F);
+            bee.writeToNetwork(buffer);
+            buffer.writeInt(0x7FA12BC8);
+            assertEquals(bee, TintedBeeOptions.DESERIALIZER.fromNetwork(null, buffer));
+            assertEquals(4, buffer.readerIndex());
+            assertEquals(0x7FA12BC8, buffer.readInt());
+            assertEquals(0, buffer.readableBytes());
+        } finally { buffer.release(); }
     }
     @Test void unsupportedVersionRejectedAndValuesCannotBeOutOfRange() {
         for (int version : new int[]{0, 2, 255}) {

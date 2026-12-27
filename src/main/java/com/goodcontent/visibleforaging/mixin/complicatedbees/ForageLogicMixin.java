@@ -7,6 +7,7 @@ import com.accbdd.complicated_bees.util.BlockPosBoxIterator;
 import com.goodcontent.visibleforaging.compat.bees.Forage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -17,6 +18,13 @@ public abstract class ForageLogicMixin implements Forage.Source {
     @Shadow abstract BlockPosBoxIterator getTerritoryIterator();
     @Unique private Forage swarm$rule;
     @Override public Forage swarmForage() { return swarm$rule; }
+
+    @Inject(method = "setQueen(Lnet/minecraft/world/item/ItemStack;)V", at = @At("HEAD"), require = 1, allow = 1)
+    private void swarm$invalidateQueenRule(ItemStack queen, CallbackInfo ci) {
+        // The housing invalidates published cosmetics at the slot boundary. This native
+        // setter also invalidates the observation before any new eligibility check runs.
+        swarm$rule = null;
+    }
 
     @Inject(method = "checkConditions", at = @At("RETURN"))
     private void swarm$observeRule(CallbackInfo ci) {

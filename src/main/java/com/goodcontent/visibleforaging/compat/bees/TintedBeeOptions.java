@@ -22,7 +22,8 @@ public record TintedBeeOptions(int rgb) implements ParticleOptions {
             return new TintedBeeOptions(rgb);
         }
         @Override public TintedBeeOptions fromNetwork(ParticleType<TintedBeeOptions> type, FriendlyByteBuf buffer) {
-            if (buffer.readableBytes() != WIRE_BYTES) throw new IllegalArgumentException("Noncanonical bee v1 payload length");
+            // Particle options are an embedded value (e.g. in entity metadata), not a whole frame.
+            if (buffer.readableBytes() < WIRE_BYTES) throw new IllegalArgumentException("Truncated bee v1 payload");
             if (buffer.readUnsignedByte() != VERSION) throw new IllegalArgumentException("Unsupported bee payload version");
             return new TintedBeeOptions(buffer.readUnsignedMedium());
         }
