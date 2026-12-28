@@ -32,16 +32,35 @@ def fail(message):
     raise RuntimeError(message)
 
 
-def main():
-    root = Path(__file__).resolve().parent.parent
-    props = (root / 'gradle/wrapper/gradle-wrapper.properties').read_text()
-    match = re.search(r'^distributionUrl=https\\?://services\.gradle\.org/distributions/gradle-(8\.8|8\.5)-bin\.zip$', props, re.M)
+def pinned_version(path):
+    # Accept only the single-line ASCII subset used by the checked-in files. Java
+    # Properties otherwise accepts duplicate, escaped and continued keys that could
+    # silently replace an earlier trusted value. Normalize only the literal URL colon.
+    entries = {}
+    with path.open(encoding='ascii') as properties:
+        for line in properties:
+            line = line.rstrip('\n')
+            if not line or line.startswith(('#', '!')):
+                continue
+            if line.startswith('distributionUrl=https\\:'):
+                line = line.replace('https\\:', 'https:', 1)
+            match = re.fullmatch(r'([A-Za-z][A-Za-z0-9]*)=([!-\[\]-~]+)', line)
+            if match is None or match[1] in entries:
+                fail('Noncanonical or duplicate Gradle wrapper property')
+            entries[match[1]] = match[2]
+    match = re.fullmatch(r'https://services\.gradle\.org/distributions/gradle-(8\.8|8\.5)-bin\.zip',
+                         entries.get('distributionUrl', ''))
     if not match:
         fail('Unsupported or changed Gradle distributionUrl; inspect the pinned wrapper version')
-    version = match.group(1)
-    expected_dist = re.search(r'^distributionSha256Sum=([0-9a-f]{64})$', props, re.M)
-    if not expected_dist or expected_dist.group(1) != DISTRIBUTIONS[version]:
+    version = match[1]
+    if entries.get('distributionSha256Sum') != DISTRIBUTIONS[version]:
         fail('Changed/missing Gradle distribution SHA-256; fail closed')
+    return version
+
+
+def main():
+    root = Path(__file__).resolve().parent.parent
+    version = pinned_version(root / 'gradle/wrapper/gradle-wrapper.properties')
     expected = WRAPPERS[version]
     output = root / 'gradle/wrapper/gradle-wrapper.jar'
     if output.exists() or output.is_symlink():

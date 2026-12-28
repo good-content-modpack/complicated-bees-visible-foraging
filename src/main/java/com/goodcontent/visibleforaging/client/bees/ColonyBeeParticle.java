@@ -30,6 +30,7 @@ public final class ColonyBeeParticle extends TextureSheetParticle {
         angle = random.nextDouble() * Math.PI * 2;
         radius = 0.7 + random.nextDouble() * 1.2;
         lifetime = LIFETIME;
+        alpha = fade(0, lifetime);
         // Half-width of the textured quad; only five of eight columns contain the bee.
         quadSize = 0.16f;
         hasPhysics = false;
@@ -70,8 +71,13 @@ public final class ColonyBeeParticle extends TextureSheetParticle {
         } else setPos(originX + Math.cos(heading) * excursion,
                 originY + Math.sin(Math.PI * phase) * 0.8 + Math.sin(age * 1.7) * 0.045,
                 originZ + Math.sin(heading) * excursion);
+        oRoll = roll;
         roll = (float) (Math.sin(age * 2.1) * 0.2);
-        alpha = Math.min(1f, Math.min(age / 5f, (lifetime - age) / 10f));
+        alpha = fade(age, lifetime);
+    }
+
+    static float fade(int age, int lifetime) {
+        return Math.min(1f, Math.min(age / 5f, (lifetime - age) / 10f));
     }
 
     @Override public ParticleRenderType getRenderType() { return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT; }

@@ -46,6 +46,18 @@ class TintedBeeOptionsTest {
         assertThrows(IllegalArgumentException.class, () -> new TintedBeeOptions(-1));
         assertThrows(IllegalArgumentException.class, () -> new TintedBeeOptions(0x1000000));
     }
+    @Test void codecChecksNumericPrecisionBeforeNarrowing() {
+        var tag = new net.minecraft.nbt.CompoundTag();
+        tag.putLong("rgb", 0x100000000L);
+        assertTrue(TintedBeeOptions.CODEC.parse(NbtOps.INSTANCE, tag).error().isPresent());
+        tag.putDouble("rgb", 1.5);
+        assertTrue(TintedBeeOptions.CODEC.parse(NbtOps.INSTANCE, tag).error().isPresent());
+        tag.putDouble("rgb", Double.NaN);
+        assertTrue(TintedBeeOptions.CODEC.parse(NbtOps.INSTANCE, tag).error().isPresent());
+        tag.putLong("rgb", 0xffffff);
+        assertEquals(new TintedBeeOptions(0xffffff), TintedBeeOptions.CODEC.parse(NbtOps.INSTANCE, tag).result().orElseThrow());
+    }
+
     @Test void codecRoundtripsAndRejectsNegativeLargeAndLegacyScalar() {
         for (int rgb : new int[]{0, 0xffffff, 0x03fce8, 0xfc030f}) {
             var value = new TintedBeeOptions(rgb);

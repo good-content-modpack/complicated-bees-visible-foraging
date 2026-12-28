@@ -37,6 +37,6 @@ public abstract class ForageLogicMixin implements Forage.Source {
         var box = getTerritoryIterator();
         if (!box.hasNext()) return;
         BlockPos min = box.next(), center = logic.getPos();
-        swarm$rule = new Forage(flower, center.getX() - min.getX(), center.getY() - min.getY());
+        swarm$rule = Forage.visual(flower, center.getX() - min.getX(), center.getY() - min.getY());
     }
 }

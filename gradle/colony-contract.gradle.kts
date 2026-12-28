@@ -1,3 +1,4 @@
+import java.util.jar.Manifest
 import java.util.zip.ZipFile
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.tree.*
@@ -49,7 +50,19 @@ val verifyRuntimeColony by tasks.registering {
         ZipFile(layout.buildDirectory.file("libs/${project.name}-$version.jar").get().asFile).use { zip ->
             fun bytes(path: String) = zip.getInputStream(zip.getEntry(path)
                 ?: throw GradleException("Missing colony/EMI runtime entry $path")).use { it.readBytes() }.toString(Charsets.ISO_8859_1)
+            val configName = "visible_foraging.mixins.json"
+            check(zip.getEntry("META-INF/MANIFEST.MF") != null) { "Missing runtime manifest" }
+            val manifest = zip.getInputStream(zip.getEntry("META-INF/MANIFEST.MF")).use(::Manifest)
+            check(manifest.mainAttributes.getValue("MixinConfigs")?.split(',')?.map(String::trim)?.contains(configName) == true) {
+                "Runtime manifest does not activate visible foraging mixins"
+            }
+            val config = groovy.json.JsonSlurper().parseText(bytes(configName)) as Map<*, *>
+            val common = config["mixins"] as? List<*>
+            val expected = setOf("ColonyActivityMixin", "DecodedChromosomeColorMixin", "QueenColorInvalidationMixin", "ForageLogicMixin")
+            check(config["required"] == true && config["package"] == "com.goodcontent.visibleforaging.mixin.complicatedbees"
+                    && common != null && common.size == expected.size && common.toSet() == expected) { "Missing or different common colony mixin registration" }
             val root = "com/goodcontent/visibleforaging/"
+            expected.forEach { bytes(root + "mixin/complicatedbees/$it.class") }
             val activity = bytes(root + "mixin/complicatedbees/ColonyActivityMixin.class")
             check(activity.contains("m_5995_") && activity.contains("m_58483_")
                 && activity.contains("handleUpdateTag") && activity.contains("onDataPacket")
@@ -67,7 +80,9 @@ val verifyRuntimeColony by tasks.registering {
             check(swarm.contains("FairColonyScan") && swarm.contains("ParticleStatus") && swarm.contains("MINIMAL"))
             bytes("assets/cross_mod_fixes/particles/colony_bee.json")
             check(zip.getEntry("assets/cross_mod_fixes/textures/particle/colony_bee.png") != null)
-            check(zip.entries().asSequence().none { it.name.contains("ColonyActivityGameTests") })
+            check(zip.entries().asSequence().none {
+                it.name.contains("ColonyActivityGameTests") || it.name.startsWith("gameteststructures/")
+            }) { "Native colony fixtures must not ship" }
         }
     }
 }

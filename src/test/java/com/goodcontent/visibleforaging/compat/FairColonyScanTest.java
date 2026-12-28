@@ -31,6 +31,24 @@ class FairColonyScanTest {
         }
         assertEquals(2048, emitted.size());
     }
+    @Test void emptyChunksSpendOnlyTheirFirstProbeInABusyCall() {
+        var scan = new FairColonyScan<Integer, Integer>();
+        Map<Integer, Iterable<Integer>> chunks = new LinkedHashMap<>();
+        for (int i = 0; i < 24; i++) chunks.put(i, List.of());
+        chunks.put(24, IntStream.rangeClosed(0, 487).boxed().toList());
+        assertEquals(List.of(487), scan.scan(chunks, 512, value -> value == 487, 1));
+    }
+
+    @Test void lastSingletonResultRetiresItsIteratorBeforeNextCall() {
+        var scan = new FairColonyScan<Integer, Integer>();
+        var singleton = Map.of(0, List.of(7));
+        for (int i = 0; i < 4; i++) assertEquals(List.of(7), scan.scan(singleton, 1, v -> true, 1));
+        Map<Integer, Iterable<Integer>> two = new LinkedHashMap<>();
+        two.put(0, List.of(7)); two.put(1, List.of(8));
+        assertEquals(List.of(7), scan.scan(two, 1, v -> true, 1));
+        assertEquals(List.of(8), scan.scan(two, 1, v -> true, 1));
+    }
+
     @Test void emptyUnloadedReplacedAndMutableChunkCollectionsRemainBounded() {
         FairColonyScan<Integer, Integer> scan = new FairColonyScan<>();
         List<Integer> values = new ArrayList<>(List.of(1, 2, 3));
